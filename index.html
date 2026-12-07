@@ -7286,11 +7286,11 @@ h1,h2,h3,h4,h5,h6 {
             </a>
             <nav class="desktop-nav" aria-label="Menu utama">
                 <a href="index.html">Home</a>
-                <a class="current" href="booking.html" aria-current="page">Booking</a>
-                <a href="destinations.html">Destinasi</a>
-                <a href="pages/private-trip.html">Private Trip</a>
-                <a href="tours@tour_category=open-trip.html">Open Trip</a>
-                <a href="tours@is_featured=1.html">Trip Pilihan</a>
+                <a class="current" href="https://agenpenerbangan.github.io/ascenta-booking" aria-current="page">Booking</a>
+                <a href="http://ascentatourtravels.com/destinations.html">Destinasi</a>
+                <a href="http://ascentatourtravels.com/pages/private-trip.html">Private Trip</a>
+                <a href="http://ascentatourtravels.com/tours@tour_category=open-trip.html">Open Trip</a>
+                <a href="http://ascentatourtravels.com/tours@is_featured=1.html">Trip Pilihan</a>
             </nav>
             <button class="mobile-toggle" type="button" data-mobile-menu-toggle aria-expanded="false" aria-label="Buka menu">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -7301,12 +7301,12 @@ h1,h2,h3,h4,h5,h6 {
             </button>
         </div>
         <nav class="site-mobile-menu" aria-label="Menu navigasi mobile" data-mobile-menu hidden>
-            <a href="index.html">Home</a>
-            <a href="booking.html" aria-current="page">Booking</a>
-            <a href="destinations.html">Destinasi</a>
-            <a href="pages/private-trip.html">Private Trip</a>
-            <a href="tours@tour_category=open-trip.html">Open Trip</a>
-            <a href="tours@is_featured=1.html">Trip Pilihan</a>
+            <a href="http://ascentatourtravels.com/index.html">Home</a>
+            <a href="http://ascentatourtravels.com/booking.html" aria-current="page">Booking</a>
+            <a href="http://ascentatourtravels.com/destinations.html">Destinasi</a>
+            <a href="http://ascentatourtravels.com/pages/private-trip.html">Private Trip</a>
+            <a href="http://ascentatourtravels.com/tours@tour_category=open-trip.html">Open Trip</a>
+            <a href="http://ascentatourtravels.com/tours@is_featured=1.html">Trip Pilihan</a>
         </nav>
     </header>
 
@@ -8013,7 +8013,7 @@ h1,h2,h3,h4,h5,h6 {
                                 </li>
                                 <li class="flex items-start gap-2.5 text-white/60 text-[13px] leading-relaxed"><span class="shrink-0 mt-0.5 text-white/40"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-10 6L2 7"></path></svg></span>
                                     <a
-                                    href="mailto:info@ascentatour.com" class="no-underline hover:underline break-words">info@ascentatour.com</a>
+                                    href="mailto:info@ascentatourtravels.com" class="no-underline hover:underline break-words">info@ascentatourtravels.com</a>
                                 </li>
                             </ul>
                         </div>
@@ -8025,8 +8025,35 @@ h1,h2,h3,h4,h5,h6 {
                     </div>
                 </div>
     </footer>
-    <script src="site-menu.js"></script>
     <script>
+        var menuToggle = document.querySelector("[data-mobile-menu-toggle]");
+        var mobileMenu = document.querySelector("[data-mobile-menu]");
+
+        function closeMobileMenu() {
+            mobileMenu.hidden = true;
+            menuToggle.setAttribute("aria-expanded", "false");
+            menuToggle.setAttribute("aria-label", "Buka menu");
+        }
+
+        menuToggle.addEventListener("click", function () {
+            var isExpanded = menuToggle.getAttribute("aria-expanded") === "true";
+            mobileMenu.hidden = isExpanded;
+            menuToggle.setAttribute("aria-expanded", String(!isExpanded));
+            menuToggle.setAttribute("aria-label", isExpanded ? "Buka menu" : "Tutup menu");
+        });
+
+        mobileMenu.addEventListener("click", function (event) {
+            if (event.target.closest("a")) {
+                closeMobileMenu();
+            }
+        });
+
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") {
+                closeMobileMenu();
+            }
+        });
+
         var ticketForm = document.getElementById("ticketForm");
         var flightType = "Domestic Flight";
         var tripType = "Round Trip";
