@@ -7953,206 +7953,538 @@ h1,h2,h3,h4,h5,h6 {
               Send
             </button>
           </form>
+        </div>	
+	
+<script>
+const mobileMenuBtn = document.getElementById("mobile-menu-btn");
+const mobileMenu = document.getElementById("mobile-menu");
+
+if (mobileMenuBtn && mobileMenu) {
+  mobileMenuBtn.addEventListener("click", function () {
+    mobileMenu.classList.toggle("hidden");
+  });
+}
+
+// --- 1. Copy/Drag Protection Constraints ---
+document.addEventListener("contextmenu", function (e) {
+  e.preventDefault();
+});
+document.addEventListener("dragstart", function (e) {
+  if (e.target.tagName === "IMG") e.preventDefault();
+});
+document.addEventListener("copy", function (e) {
+  const activeTag = document.activeElement ? document.activeElement.tagName : "";
+  if (activeTag !== "INPUT" && activeTag !== "TEXTAREA") {
+    e.preventDefault();
+  }
+});
+document.addEventListener("cut", function (e) {
+  const activeTag = document.activeElement ? document.activeElement.tagName : "";
+  if (activeTag !== "INPUT" && activeTag !== "TEXTAREA") {
+    e.preventDefault();
+  }
+});
+document.addEventListener("paste", function (e) {
+  const activeTag = document.activeElement ? document.activeElement.tagName : "";
+  if (activeTag !== "INPUT" && activeTag !== "TEXTAREA") {
+    e.preventDefault();
+  }
+});
+document.addEventListener("keydown", function (e) {
+  if (e.keyCode === 123) {
+    e.preventDefault();
+    return false;
+  }
+  if (e.ctrlKey && e.shiftKey && (e.keyCode === 73 || e.keyCode === 74 || e.keyCode === 67)) {
+    e.preventDefault();
+    return false;
+  }
+  if (e.ctrlKey && e.keyCode === 85) {
+    e.preventDefault();
+    return false;
+  }
+  if (e.ctrlKey && e.keyCode === 83) {
+    e.preventDefault();
+    return false;
+  }
+  if (e.ctrlKey && (e.keyCode === 67 || e.keyCode === 88 || e.keyCode === 65)) {
+    const activeTag = document.activeElement ? document.activeElement.tagName : "";
+    if (activeTag !== "INPUT" && activeTag !== "TEXTAREA") {
+      e.preventDefault();
+      return false;
+    }
+  }
+});
+
+// --- 3. Widget Toggle Helper (Baggage / Meals / Transit) ---
+function toggleFlightFeature(featureId) {
+  const element = document.getElementById(featureId);
+  if (!element) return;
+  const parts = featureId.split("-");
+  const offerId = parts[parts.length - 1];
+  const allFeatureIds = [`baggage-info-${offerId}`, `meals-info-${offerId}`, `transit-detail-${offerId}`];
+  allFeatureIds.forEach((id) => {
+    if (id !== featureId) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add("hidden");
+    }
+  });
+  element.classList.toggle("hidden");
+}
+
+// --- 3b. Unified Notification Modal ---
+function closeAppNotify() {
+  document.getElementById("appNotifyOverlay").classList.add("hidden");
+}
+
+function showAppAlert(message) {
+  const overlay = document.getElementById("appNotifyOverlay");
+  const iconWrap = document.getElementById("appNotifyIconWrap");
+  iconWrap.className = "w-9 h-9 rounded-full flex items-center justify-center shrink-0 bg-amber-500/15 text-amber-400";
+  document.getElementById("appNotifyIcon").className = "fa-solid fa-circle-exclamation text-base";
+  document.getElementById("appNotifyMessage").textContent = message;
+  document.getElementById("appNotifyButtons").innerHTML =
+    '<button type="button" onclick="closeAppNotify()" class="px-5 py-2 text-xs sm:text-sm font-bold rounded-full bg-[#2563EB] hover:bg-blue-700 text-white transition">OK</button>';
+  overlay.classList.remove("hidden");
+}
+
+function showAppConfirm(message, onConfirm) {
+  const overlay = document.getElementById("appNotifyOverlay");
+  const iconWrap = document.getElementById("appNotifyIconWrap");
+  iconWrap.className = "w-9 h-9 rounded-full flex items-center justify-center shrink-0 bg-red-500/15 text-red-400";
+  document.getElementById("appNotifyIcon").className = "fa-solid fa-trash text-base";
+  document.getElementById("appNotifyMessage").textContent = message;
+  document.getElementById("appNotifyButtons").innerHTML =
+    '<button type="button" id="appNotifyCancelBtn" class="px-4 py-2 text-xs sm:text-sm font-bold rounded-full bg-white/10 hover:bg-white/20 text-white transition">Batal / Cancel</button>' +
+    '<button type="button" id="appNotifyConfirmBtn" class="px-4 py-2 text-xs sm:text-sm font-bold rounded-full bg-red-500 hover:bg-red-600 text-white transition">Hapus / Remove</button>';
+  document.getElementById("appNotifyCancelBtn").onclick = closeAppNotify;
+  document.getElementById("appNotifyConfirmBtn").onclick = function () {
+    closeAppNotify();
+    onConfirm();
+  };
+  overlay.classList.remove("hidden");
+}
+
+// --- 4. Book Flight Widget Logic (WhatsApp Inquiry Form) ---
+let activeTripType = "round-trip";
+
+function setTripType(type) {
+  activeTripType = type;
+  const btnPergiPulang = document.getElementById("btn-pergi-pulang");
+  const btnSekaliJalan = document.getElementById("btn-sekali-jalan");
+  const pulangContainer = document.getElementById("pulang-container");
+  const pulangInput = document.getElementById("pulang");
+  const jamPulangContainer = document.getElementById("jam-pulang-container");
+  const jamPulangInput = document.getElementById("jam_pulang");
+
+  [btnPergiPulang, btnSekaliJalan].forEach((btn) => {
+    btn.classList.remove("tab-active");
+    btn.classList.add("tab-inactive");
+  });
+
+  if (type === "round-trip") {
+    btnPergiPulang.classList.add("tab-active");
+    btnPergiPulang.classList.remove("tab-inactive");
+    pulangContainer.classList.remove("opacity-25", "pointer-events-none");
+    pulangInput.disabled = false;
+    pulangInput.required = true;
+    jamPulangContainer.classList.remove("opacity-25", "pointer-events-none");
+    jamPulangInput.disabled = false;
+    jamPulangInput.required = true;
+  } else {
+    btnSekaliJalan.classList.add("tab-active");
+    btnSekaliJalan.classList.remove("tab-inactive");
+    pulangContainer.classList.add("opacity-25", "pointer-events-none");
+    pulangInput.disabled = true;
+    pulangInput.required = false;
+    jamPulangContainer.classList.add("opacity-25", "pointer-events-none");
+    jamPulangInput.disabled = true;
+    jamPulangInput.required = false;
+  }
+}
+
+function swapLocations() {
+  const dari = document.getElementById("dari");
+  const ke = document.getElementById("ke");
+  const temp = dari.value;
+  dari.value = ke.value;
+  ke.value = temp;
+}
+
+let activeFlightType = "domestic";
+let passengers = [];
+
+function setFlightType(type) {
+  activeFlightType = type;
+  const btnDomestik = document.getElementById("btn-domestik");
+  const btnInternasional = document.getElementById("btn-internasional");
+  [btnDomestik, btnInternasional].forEach((btn) => {
+    btn.classList.remove("tab-active");
+    btn.classList.add("tab-inactive");
+  });
+  const activeBtn = type === "domestic" ? btnDomestik : btnInternasional;
+  activeBtn.classList.add("tab-active");
+  activeBtn.classList.remove("tab-inactive");
+  syncPassengerInputsToData();
+  rebuildPassengerWrapper();
+}
+
+function getIdLabelPlaceholder() {
+  return activeFlightType === "domestic"
+    ? { label: "ID Number (KTP)", placeholder: "e.g. 3201xxxxxxxxxxxx" }
+    : { label: "Passport Number", placeholder: "e.g. C1234567" };
+}
+
+function syncPassengerInputsToData() {
+  passengers.forEach((p, idx) => {
+    const i = idx + 1;
+    const nameEl = document.getElementById(`pax_${i}_name`);
+    const genderEl = document.getElementById(`pax_${i}_gender`);
+    const dobEl = document.getElementById(`pax_${i}_dob`);
+    const idEl = document.getElementById(`pax_${i}_id`);
+    if (nameEl) p.name = nameEl.value;
+    if (genderEl) p.gender = genderEl.value;
+    if (dobEl) p.dob = dobEl.value;
+    if (idEl) p.idNum = idEl.value;
+  });
+}
+
+function escapeAttr(str) {
+  return String(str || "").replace(/"/g, "&quot;");
+}
+
+function createPassengerCardHTML(i) {
+  const idInfo = getIdLabelPlaceholder();
+  const p = passengers[i - 1] || {
+    name: "",
+    gender: "",
+    dob: "",
+    idNum: "",
+    saved: false,
+  };
+  const disabledAttr = p.saved ? "disabled" : "";
+  const disabledClass = p.saved ? "opacity-50 cursor-not-allowed" : "";
+  const statusText = p.saved ? "Saved" : "Not Saved";
+  const statusClass = p.saved ? "text-green-400" : "text-amber-400";
+  const btnLabel = p.saved ? `Edit Passenger ${i}` : `Save Passenger ${i}`;
+  const btnAction = p.saved ? `editPassenger(${i})` : `savePassenger(${i})`;
+  const btnClass = p.saved ? "bg-white/10 hover:bg-white/20" : "bg-[#2563EB] hover:bg-blue-700";
+  const genderOptions = ["Male", "Female"]
+    .map((g) => `<option value="${g}" class="text-slate-900" ${p.gender === g ? "selected" : ""}>${g}</option>`)
+    .join("");
+
+  return `
+    <div class="p-3 sm:p-4 border border-white/5 rounded-2xl bg-white/[0.02]" id="pax-card-${i}">
+      <div class="flex items-center justify-between mb-1.5">
+        <div class="flex items-center gap-2">
+          <svg class="w-4 h-4 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+          <span class="text-[11px] text-gray-400 font-medium">Passenger ${i} Details</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="pax-status-${i}" class="text-[10px] font-bold ${statusClass}">${statusText}</span>
+          <button type="button" onclick="deletePassenger(${i})" title="Remove Passenger ${i}"
+            class="w-6 h-6 flex-shrink-0 flex items-center justify-center rounded-full bg-red-500/10 hover:bg-red-500/20 text-red-400 transition">
+            <i class="fa-solid fa-trash text-[10px]"></i>
+          </button>
         </div>
       </div>
-    </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mt-1.5">
+        <div class="sm:col-span-2">
+          <label class="text-[10px] text-gray-500 font-medium block mb-0.5">Full Name</label>
+          <input type="text" id="pax_${i}_name" placeholder="Full Name (as per ID/Passport)" value="${escapeAttr(p.name)}" ${disabledAttr} required
+            class="bg-white border border-slate-200 text-xs sm:text-sm text-slate-900 font-medium focus:outline-none placeholder-slate-500 w-full p-3 rounded-xl ${disabledClass}" />
         </div>
-    </main>
+        <div>
+          <label class="text-[10px] text-gray-500 font-medium block mb-0.5">Gender</label>
+          <select id="pax_${i}_gender" ${disabledAttr} required
+            class="bg-white border border-slate-200 text-xs sm:text-sm text-slate-900 font-medium focus:outline-none cursor-pointer p-3 rounded-xl w-full ${disabledClass}">
+            <option value="" class="text-slate-900" ${p.gender === "" ? "selected" : ""}>Select Gender</option>
+            ${genderOptions}
+          </select>
+        </div>
+        <div>
+          <label class="text-[10px] text-gray-500 font-medium block mb-0.5">Date of Birth</label>
+          <input type="text" id="pax_${i}_dob" placeholder="DD/MM/YYYY" value="${escapeAttr(p.dob)}" ${disabledAttr} required inputmode="numeric" maxlength="10"
+            oninput="formatDobInput(this)"
+            class="bg-white border border-slate-200 text-xs sm:text-sm text-slate-900 font-medium focus:outline-none placeholder-slate-500 w-full p-3 rounded-xl ${disabledClass}" />
+        </div>
+        <div class="sm:col-span-2">
+          <label id="pax_${i}_id_label" class="text-[10px] text-gray-500 font-medium block mb-0.5">${idInfo.label}</label>
+          <input type="text" id="pax_${i}_id" placeholder="${idInfo.placeholder}" value="${escapeAttr(p.idNum)}" ${disabledAttr} required
+            inputmode="${activeFlightType === "domestic" ? "numeric" : "text"}"
+            maxlength="${activeFlightType === "domestic" ? 16 : 9}" oninput="formatIdInput(this)"
+            class="bg-white border border-slate-200 text-xs sm:text-sm text-slate-900 font-medium focus:outline-none placeholder-slate-500 w-full p-3 rounded-xl ${disabledClass}" />
+        </div>
+      </div>
+	  <br>
+      <div class="flex justify-end mt-3">
+        <button type="button" id="pax-btn-${i}" onclick="${btnAction}" class="px-4 py-2 text-xs font-bold rounded-full ${btnClass} text-white transition">
+          ${btnLabel}
+        </button>
+      </div>
+    </div>
+  `;
+}
 
-    <footer>
-        <div class="max-w-[1170px] mx-auto px-6 py-12 lg:py-14">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1.4fr] gap-10 lg:gap-8">
-                        <div>
-                            <a class="inline-flex items-center gap-2.5 no-underline mb-4" href="index.html">
-							<img alt="Ascenta Tour" loading="lazy" width="200" height="141" decoding="async" class="h-14 w-auto object-contain" style="color:transparent" sizes="200px" srcset="https://i.ibb.co.com/Txkzv6tm/logo-2.png"
-                                src="https://i.ibb.co.com/Txkzv6tm/logo-2.png" /></a>
-                            <p class="text-white/60 text-[13px] leading-relaxed mb-5 max-w-[38ch]">Open Trip Bangkok, 3 Negara, Jepang, Korea, Hong Kong, China, dll. Berpengalaman lebih dari 12 tahun, Ascenta Tour siap menghadirkan perjalanan menyenangkan dengan harga kompetitif. Hubungi kami dan dapatkan penawaran terbaik
-                                untuk perjalananmu!</p>
-                            <div class="flex flex-wrap gap-2">
-                                <a href="mailto:info@ascentatour.com" target="_blank" rel="nofollow noopener noreferrer" aria-label="Email" class="w-9 h-9 rounded-lg flex items-center justify-center transition-colors no-underline bg-white/10 text-white/80 hover:bg-white/20 hover:text-white">
-                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <rect x="2" y="4" width="20" height="16" rx="2"></rect>
-                                        <path d="m22 7-10 6L2 7"></path>
-                                    </svg>
-                                </a>
-                                <a href="https://www.facebook.com/ascentatour" target="_blank" rel="nofollow noopener noreferrer" aria-label="Facebook" class="w-9 h-9 rounded-lg flex items-center justify-center transition-colors no-underline bg-white/10 text-white/80 hover:bg-white/20 hover:text-white">
-                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                        <path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"></path>
-                                    </svg>
-                                </a>
-                                <a href="https://www.instagram.com/ascentatour/" target="_blank" rel="nofollow noopener noreferrer" aria-label="Instagram" class="w-9 h-9 rounded-lg flex items-center justify-center transition-colors no-underline bg-white/10 text-white/80 hover:bg-white/20 hover:text-white">
-                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                        <rect x="2" y="2" width="20" height="20" rx="5"></rect>
-                                        <circle cx="12" cy="12" r="5"></circle>
-                                        <circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"></circle>
-                                    </svg>
-                                </a>
-                                <a href="https://www.tiktok.com/@ascentatour" target="_blank" rel="nofollow noopener noreferrer" aria-label="TikTok" class="w-9 h-9 rounded-lg flex items-center justify-center transition-colors no-underline bg-white/10 text-white/80 hover:bg-white/20 hover:text-white">
-                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                        <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"></path>
-                                    </svg>
-                                </a>
-                            </div>
-                        </div>
-                        <div>
-                            <p class="text-white font-semibold text-sm mb-4 mt-0">Kontak Kami</p>
-                            <ul class="list-none p-0 m-0 flex flex-col gap-3">
-                                <li class="flex items-start gap-2.5 text-white/60 text-[13px] leading-relaxed"><span class="shrink-0 mt-0.5 text-white/40"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></span>
-                                    <span
-                                    class="break-words">Jl. Pengadegan Barat Raya No.4, RT.4/RW.5, Pengadegan, Kec. Pancoran, Jakarta Selatan, DKI Jakarta, 12770, Indonesia</span>
-                                </li>
-                                <li class="flex items-start gap-2.5 text-white/60 text-[13px] leading-relaxed"><span class="shrink-0 mt-0.5 text-white/40"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"></path></svg></span>
-                                    <a
-                                    href="tel:622125037757" aria-label="Tel: 622125037757" class="no-underline hover:underline break-words"><span class="whitespace-nowrap"><span>62</span><span style="margin-inline-start:0.3em">21</span><span style="margin-inline-start:0.3em">2503</span><span style="margin-inline-start:0.3em">7757</span></span>
-                                        </a>
-                                </li>
-                                <li class="flex items-start gap-2.5 text-white/60 text-[13px] leading-relaxed"><span class="shrink-0 mt-0.5 text-white/40"><svg width="15" height="15" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.001 3C9.373 3 4 8.373 4 15c0 2.34.668 4.523 1.823 6.378L4 28l6.79-1.78A11.96 11.96 0 0 0 16.001 27C22.629 27 28 21.627 28 15S22.629 3 16.001 3zm0 21.6c-1.84 0-3.55-.49-5.03-1.34l-.36-.21-4.02 1.05 1.07-3.92-.24-.4A9.55 9.55 0 0 1 6.4 15C6.4 9.7 10.7 5.4 16 5.4S25.6 9.7 25.6 15s-4.3 9.6-9.6 9.6zm5.27-7.18c-.29-.14-1.7-.84-1.96-.93-.26-.1-.45-.14-.65.14-.19.29-.74.93-.9 1.13-.17.2-.33.21-.62.07-.29-.14-1.22-.45-2.32-1.43a8.7 8.7 0 0 1-1.6-2c-.17-.29-.02-.45.13-.6.13-.13.29-.34.43-.51.14-.17.19-.29.29-.48.1-.2.05-.36-.02-.5-.07-.14-.65-1.57-.89-2.15-.23-.56-.47-.48-.65-.49l-.55-.01c-.19 0-.5.07-.76.36-.26.29-1 .98-1 2.38s1.02 2.77 1.16 2.96c.14.2 2.01 3.08 4.87 4.32.68.29 1.22.47 1.63.6.69.22 1.31.19 1.81.11.55-.08 1.7-.69 1.94-1.36.24-.67.24-1.24.17-1.36-.07-.12-.26-.19-.55-.33z"></path></svg></span>
-                                    <a
-                                    href="https://wa.me/6285119111380" aria-label="WhatsApp: 6285119111380" class="no-underline hover:underline break-words"><span class="whitespace-nowrap"><span>62</span><span style="margin-inline-start:0.3em">851</span><span style="margin-inline-start:0.3em">1911</span><span style="margin-inline-start:0.3em">1380</span></span>
-                                        </a>
-                                </li>
-                                <li class="flex items-start gap-2.5 text-white/60 text-[13px] leading-relaxed"><span class="shrink-0 mt-0.5 text-white/40"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-10 6L2 7"></path></svg></span>
-                                    <a
-                                    href="mailto:info@ascentatourtravels.com" class="no-underline hover:underline break-words">info@ascentatourtravels.com</a>
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-                <div class="border-t border-white/10">
-                    <div class="max-w-[1170px] mx-auto px-6 py-5 text-center">
-                        <p class="text-white/40 text-xs m-0">© PT. Ascenta Group Indonesia 2026</p>
-                    </div>
-                </div>
-    </footer>
-    <script>
-        var menuToggle = document.querySelector("[data-mobile-menu-toggle]");
-        var mobileMenu = document.querySelector("[data-mobile-menu]");
+function rebuildPassengerWrapper() {
+  const wrapper = document.getElementById("passenger-forms-wrapper");
+  if (!wrapper) return;
+  wrapper.innerHTML = passengers.map((_, idx) => createPassengerCardHTML(idx + 1)).join("");
+}
 
-        function closeMobileMenu() {
-            mobileMenu.hidden = true;
-            menuToggle.setAttribute("aria-expanded", "false");
-            menuToggle.setAttribute("aria-label", "Buka menu");
-        }
+function renderPassengerForms(count) {
+  syncPassengerInputsToData();
+  if (count > passengers.length) {
+    while (passengers.length < count) {
+      passengers.push({
+        name: "",
+        gender: "",
+        dob: "",
+        idNum: "",
+        saved: false,
+      });
+    }
+  } else if (count < passengers.length) {
+    passengers = passengers.slice(0, count);
+  }
+  rebuildPassengerWrapper();
+}
 
-        menuToggle.addEventListener("click", function () {
-            var isExpanded = menuToggle.getAttribute("aria-expanded") === "true";
-            mobileMenu.hidden = isExpanded;
-            menuToggle.setAttribute("aria-expanded", String(!isExpanded));
-            menuToggle.setAttribute("aria-label", isExpanded ? "Buka menu" : "Tutup menu");
-        });
+function formatDobInput(el) {
+  const cursorAtEnd = el.selectionStart === el.value.length;
+  const digits = el.value.replace(/[^0-9]/g, "").slice(0, 8);
+  let formatted = digits.slice(0, 2);
+  if (digits.length > 2) formatted += "/" + digits.slice(2, 4);
+  if (digits.length > 4) formatted += "/" + digits.slice(4, 8);
+  el.value = formatted;
+  if (cursorAtEnd) {
+    el.setSelectionRange(el.value.length, el.value.length);
+  }
+}
 
-        mobileMenu.addEventListener("click", function (event) {
-            if (event.target.closest("a")) {
-                closeMobileMenu();
-            }
-        });
+function isValidDobFormat(str) {
+  return /^\d{2}\/\d{2}\/\d{4}$/.test(str);
+}
 
-        document.addEventListener("keydown", function (event) {
-            if (event.key === "Escape") {
-                closeMobileMenu();
-            }
-        });
+function formatIdInput(el) {
+  if (activeFlightType === "domestic") {
+    el.value = el.value.replace(/[^0-9]/g, "").slice(0, 16);
+  } else {
+    el.value = el.value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 9);
+  }
+}
 
-        var ticketForm = document.getElementById("ticketForm");
-        var flightType = "Domestic Flight";
-        var tripType = "Round Trip";
+const VALID_NIK_PROVINCE_CODES = [
+  "11","12","13","14","15","16","17","18","19","21","31","32","33","34","35",
+  "36","51","52","53","61","62","63","64","65","71","72","73","74","75","76",
+  "81","82","91","92","93","94","95","96",
+];
+const DAYS_IN_MONTH = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
-        function setTabState(buttonIds, activeId) {
-            buttonIds.forEach(function (id) {
-                var button = document.getElementById(id);
-                var active = id === activeId;
-                button.classList.toggle("tab-active", active);
-                button.classList.toggle("tab-inactive", !active);
-            });
-        }
+function validateNIK(nikRaw, dobRaw) {
+  const nik = (nikRaw || "").trim();
+  if (!/^\d{16}$/.test(nik)) {
+    return {
+      valid: false,
+      message: "NIK harus terdiri dari tepat 16 digit angka. / NIK must be exactly 16 digits.",
+    };
+  }
+  const provinceCode = nik.slice(0, 2);
+  if (!VALID_NIK_PROVINCE_CODES.includes(provinceCode)) {
+    return {
+      valid: false,
+      message: `Kode provinsi pada NIK ("${provinceCode}") tidak dikenali/tidak valid. / The province code in the NIK ("${provinceCode}") is not recognized/invalid.`,
+    };
+  }
+  let day = parseInt(nik.slice(6, 8), 10);
+  const month = parseInt(nik.slice(8, 10), 10);
+  const yy = nik.slice(10, 12);
+  const isFemale = day > 40;
+  if (isFemale) day -= 40;
+  if (month < 1 || month > 12) {
+    return {
+      valid: false,
+      message: "Tanggal lahir yang tertanam di dalam NIK tidak valid (bulan salah). / The birth date embedded in the NIK is invalid (wrong month).",
+    };
+  }
+  if (day < 1 || day > DAYS_IN_MONTH[month - 1]) {
+    return {
+      valid: false,
+      message: "Tanggal lahir yang tertanam di dalam NIK tidak valid (tanggal salah). / The birth date embedded in the NIK is invalid (wrong day).",
+    };
+  }
+  if (nik.slice(12, 16) === "0000") {
+    return {
+      valid: false,
+      message: "NIK tidak valid (4 digit nomor urut tidak boleh 0000). / Invalid NIK (the last 4-digit sequence number cannot be 0000).",
+    };
+  }
+  if (isValidDobFormat(dobRaw)) {
+    const [dobDay, dobMonth, dobYear] = dobRaw.split("/").map(Number);
+    const dobYY = String(dobYear).slice(-2);
+    if (dobDay !== day || dobMonth !== month || dobYY !== yy) {
+      return {
+        valid: false,
+        message: "Tanggal lahir pada NIK tidak sesuai dengan Tanggal Lahir yang diisi di atas. Mohon periksa kembali. / The birth date on the NIK does not match the Date of Birth entered above. Please double-check.",
+      };
+    }
+  }
+  return { valid: true, message: "" };
+}
 
-        window.setFlightType = function (type) {
-            flightType = type === "international" ? "International Flight" : "Domestic Flight";
-            setTabState(["btn-domestik", "btn-internasional"], type === "international" ? "btn-internasional" : "btn-domestik");
-        };
+function validatePassportNumber(passportRaw) {
+  const passport = (passportRaw || "").trim().toUpperCase();
+  if (!/^[A-Z0-9]{6,9}$/.test(passport)) {
+    return {
+      valid: false,
+      message: "Nomor paspor harus 6-9 karakter huruf/angka (tanpa spasi atau simbol). / Passport number must be 6-9 alphanumeric characters (no spaces or symbols).",
+    };
+  }
+  if (/^(.)\1+$/.test(passport)) {
+    return {
+      valid: false,
+      message: "Nomor paspor tidak valid (semua karakter sama). / Invalid passport number (all characters are the same).",
+    };
+  }
+  const codes = passport.split("").map((c) => c.charCodeAt(0));
+  let isSequential = true;
+  for (let k = 1; k < codes.length; k++) {
+    if (codes[k] - codes[k - 1] !== 1) {
+      isSequential = false;
+      break;
+    }
+  }
+  if (isSequential) {
+    return {
+      valid: false,
+      message: "Nomor paspor tidak valid (karakter berurutan seperti 1234567 atau ABCDEFG). / Invalid passport number (sequential characters like 1234567 or ABCDEFG).",
+    };
+  }
+  return { valid: true, message: "" };
+}
 
-        window.setTripType = function (type) {
-            var oneWay = type === "one-way";
-            tripType = oneWay ? "One Way" : "Round Trip";
-            setTabState(["btn-pergi-pulang", "btn-sekali-jalan"], oneWay ? "btn-sekali-jalan" : "btn-pergi-pulang");
+function savePassenger(i) {
+  const name = document.getElementById(`pax_${i}_name`);
+  const gender = document.getElementById(`pax_${i}_gender`);
+  const dob = document.getElementById(`pax_${i}_dob`);
+  const idNum = document.getElementById(`pax_${i}_id`);
 
-            var returnDate = document.getElementById("pulang");
-            var returnTime = document.getElementById("jam_pulang");
-            returnDate.disabled = oneWay;
-            returnDate.required = !oneWay;
-            returnTime.disabled = oneWay;
-            returnTime.required = !oneWay;
-        };
+  if (!name.value.trim() || !gender.value || !dob.value.trim() || !idNum.value.trim()) {
+    showAppAlert(`Mohon lengkapi semua kolom untuk Penumpang ${i} sebelum menyimpan.\nPlease complete all fields for Passenger ${i} before saving.`);
+    return;
+  }
+  if (!isValidDobFormat(dob.value.trim())) {
+    showAppAlert(`Mohon isi Tanggal Lahir Penumpang ${i} dengan format DD/MM/YYYY.\nPlease enter Date of Birth for Passenger ${i} in DD/MM/YYYY format.`);
+    return;
+  }
 
-        window.swapLocations = function () {
-            var origin = document.getElementById("dari");
-            var destination = document.getElementById("ke");
-            var currentOrigin = origin.value;
-            origin.value = destination.value;
-            destination.value = currentOrigin;
-        };
+  if (activeFlightType === "domestic") {
+    const nikCheck = validateNIK(idNum.value.trim(), dob.value.trim());
+    if (!nikCheck.valid) {
+      showAppAlert(`NIK Penumpang ${i} tidak valid / NIK for Passenger ${i} is invalid:\n${nikCheck.message}`);
+      return;
+    }
+  } else {
+    const passportCheck = validatePassportNumber(idNum.value.trim());
+    if (!passportCheck.valid) {
+      showAppAlert(`Nomor Paspor Penumpang ${i} tidak valid / Passport number for Passenger ${i} is invalid:\n${passportCheck.message}`);
+      return;
+    }
+  }
 
-        window.renderPassengerForms = function (count) {
-            var wrapper = document.getElementById("passenger-forms-wrapper");
-            var passengerCount = Math.max(0, Math.min(10, Number(count) || 0));
-            wrapper.replaceChildren();
+  const p = passengers[i - 1];
+  p.name = name.value.trim();
+  p.gender = gender.value;
+  p.dob = dob.value.trim();
+  p.idNum = idNum.value.trim();
+  p.saved = true;
+  rebuildPassengerWrapper();
+}
 
-            for (var index = 1; index <= passengerCount; index++) {
-                var field = document.createElement("div");
-                var label = document.createElement("label");
-                var input = document.createElement("input");
-                var inputId = "passenger-name-" + index;
+function editPassenger(i) {
+  passengers[i - 1].saved = false;
+  rebuildPassengerWrapper();
+}
 
-                field.className = "p-3 sm:p-4 border border-slate-200 rounded-xl";
-                label.htmlFor = inputId;
-                label.className = "text-xs text-slate-700 font-medium block mb-1";
-                label.textContent = "Passenger " + index + " full name (optional)";
-                input.id = inputId;
-                input.name = "passenger_name_" + index;
-                input.type = "text";
-                input.autocomplete = "name";
-                input.placeholder = "Full name as shown on identification";
-                input.className = "bg-white border border-slate-200 text-sm text-slate-900 w-full p-3 rounded-xl";
+function deletePassenger(i) {
+  showAppConfirm(`Hapus Penumpang ${i} dari pemesanan ini?\nRemove Passenger ${i} from this booking?`, function () {
+    syncPassengerInputsToData();
+    passengers.splice(i - 1, 1);
+    rebuildPassengerWrapper();
+    const select = document.getElementById("penumpang");
+    if (select) select.value = passengers.length > 0 ? String(passengers.length) : "";
+  });
+}
 
-                field.appendChild(label);
-                field.appendChild(input);
-                wrapper.appendChild(field);
-            }
-        };
+const ticketForm = document.getElementById("ticketForm");
+if (ticketForm) {
+  ticketForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (passengers.length === 0) {
+      showAppAlert("Mohon pilih jumlah penumpang dan lengkapi datanya terlebih dahulu.\nPlease select the number of passengers and complete their details first.");
+      return;
+    }
+    for (let i = 1; i <= passengers.length; i++) {
+      if (!passengers[i - 1].saved) {
+        showAppAlert(`Mohon simpan data Penumpang ${i} terlebih dahulu sebelum mengirim pemesanan.\nPlease save the data for Passenger ${i} first before sending your booking.`);
+        return;
+      }
+    }
 
-        ticketForm.addEventListener("submit", function (event) {
-            event.preventDefault();
-            var data = new FormData(ticketForm);
-            var labels = {
-                nama_pemesan: "Name",
-                email_pemesan: "Email",
-                wa_pemesan: "WhatsApp number",
-                dari: "From",
-                ke: "To",
-                pergi: "Departure date",
-                pulang: "Return date",
-                maskapai: "Preferred airline",
-                jam_pergi: "Departure time",
-                jam_pulang: "Return time",
-                penumpang: "Passengers",
-                kelas: "Class"
-            };
-            var message = [
-                "Hello Ascenta Tour, I would like to request a flight booking.",
-                "Flight type: " + flightType,
-                "Trip type: " + tripType
-            ];
+    const namaPemesan = document.getElementById("nama_pemesan").value;
+    const emailPemesan = document.getElementById("email_pemesan").value;
+    const waPemesan = document.getElementById("wa_pemesan").value;
+    const jenisPenerbangan = activeFlightType === "domestic" ? "Domestic Flight" : "International Flight";
+    const maskapai = document.getElementById("maskapai").value;
+    const dari = document.getElementById("dari").value;
+    const ke = document.getElementById("ke").value;
+    const pergi = document.getElementById("pergi").value;
+    const pulang = document.getElementById("pulang").value;
+    const jamPergi = document.getElementById("jam_pergi").value;
+    const jamPulang = document.getElementById("jam_pulang").value;
+    const penumpang = document.getElementById("penumpang").value;
+    const kelas = document.getElementById("kelas").value;
+    const promo = "-";
+    let tipeTeks = "Round Trip";
+    if (activeTripType === "one-way") tipeTeks = "One Way";
+    const formatPulang =
+      activeTripType === "round-trip"
+        ? `\nReturn Date: ${pulang}\nReturn Time: ${jamPulang}`
+        : "";
+    const idLabel = getIdLabelPlaceholder().label;
+    let passengerDetails = "";
+    passengers.forEach((p, idx) => {
+      const i = idx + 1;
+      passengerDetails += `\nPassenger ${i}:\n- Name: ${p.name}\n- Gender: ${p.gender}\n- Date of Birth: ${p.dob}\n- ${idLabel}: ${p.idNum}\n`;
+    });
+    const textMessage = `Hello Dwidaya Holidays,\n\n Pemesan tiket pesawat dengan rincian sebagai berikut:\n\n` +
+      `Booker Name: ${namaPemesan}\n` +
+      `Email: ${emailPemesan}\n` +
+      `WhatsApp Number: ${waPemesan}\n\n` +
+      `Flight Type: ${jenisPenerbangan}\n` +
+      `Trip Type: ${tipeTeks}\n` +
+      `Preferred Airline: ${maskapai}\n` +
+      `From: ${dari}\n` +
+      `To: ${ke}\n` +
+      `Departure Date: ${pergi}\n` +
+      `Departure Time: ${jamPergi}${formatPulang}\n` +
+      `Passengers: ${penumpang} Person(s)\n` +
+      `Class: ${kelas}\n` +
+      `Promo Code: ${promo}\n\n` +
+      `Passenger Details:${passengerDetails}`;
+    const encodedText = encodeURIComponent(textMessage);
+    const waUrl = `https://api.whatsapp.com/send?phone=6285647287547&text=${encodedText}`;
+    window.open(waUrl, "_blank");
+  });
+}
 
-            data.forEach(function (value, name) {
-                if (value) {
-                    var label = labels[name] || name.replace(/_/g, " ");
-                    message.push(label + ": " + value);
-                }
-            });
+document.addEventListener("DOMContentLoaded", function () {
+  initAutoSlider();
+});
+</script>
 
-            window.location.href = "https://wa.me/6285119111380?text=" + encodeURIComponent(message.join("\n"));
-        });
-    </script>
 </body>
 </html>
